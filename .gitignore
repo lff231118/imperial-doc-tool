@@ -1,0 +1,8 @@
+.claude/
+node_modules/
+synapse-frontend/node_modules/
+synapse.db
+synapse/
+__pycache__/
+*.pyc
+.env

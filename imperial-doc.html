@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>仿古典文书排版工具</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Noto Serif SC', serif;
+  background: #f5f5f5;
+  height: 100vh;
+  overflow: auto;
+}
+
+.app {
+  display: flex;
+  height: 100vh;
+}
+
+/* ===== Input Panel ===== */
+.input-panel {
+  width: 38%;
+  min-width: 320px;
+  background: #ffffff;
+  overflow-y: auto;
+  padding: 1.5rem 1.5rem 2rem;
+  border-right: 0.5px solid #dddddd;
+}
+
+.input-panel h2 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a1a1a;
+  letter-spacing: 0.08em;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1.5px solid #1a1a1a;
+}
+
+.form-section {
+  margin-bottom: 1.2rem;
+}
+
+.form-section label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #666;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.3rem;
+}
+
+.form-section input,
+.form-section textarea {
+  width: 100%;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 13px;
+  padding: 0.45rem 0.6rem;
+  border: 0.5px solid #dddddd;
+  border-radius: 0;
+  background: #ffffff;
+  color: #1a1a1a;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.form-section input:focus,
+.form-section textarea:focus {
+  border-color: #1a1a1a;
+}
+
+.form-section textarea {
+  resize: vertical;
+  line-height: 1.7;
+}
+
+/* Paragraph form */
+.paragraph-form {
+  background: #fafafa;
+  border: 0.5px solid #dddddd;
+  padding: 0.8rem 0.8rem 0.6rem;
+  margin-bottom: 0.8rem;
+  position: relative;
+}
+
+.para-form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.para-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1a1a1a;
+  letter-spacing: 0.06em;
+}
+
+.btn-delete-para {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 11px;
+  color: #999;
+  background: none;
+  border: 0.5px solid #dddddd;
+  padding: 0.15rem 0.5rem;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.btn-delete-para:hover {
+  color: #1a1a1a;
+  border-color: #1a1a1a;
+}
+
+.paragraph-form .form-section {
+  margin-bottom: 0.5rem;
+}
+
+.paragraph-form .form-section label {
+  font-size: 10px;
+}
+
+.paragraph-form input,
+.paragraph-form textarea {
+  font-size: 12px;
+  padding: 0.35rem 0.5rem;
+}
+
+/* Buttons */
+.btn-add {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 12px;
+  color: #1a1a1a;
+  background: none;
+  border: 0.5px solid #1a1a1a;
+  padding: 0.4rem 1rem;
+  cursor: pointer;
+  width: 100%;
+  letter-spacing: 0.06em;
+  transition: background 0.15s;
+  margin-bottom: 0.5rem;
+}
+
+.btn-add:hover {
+  background: #f5f5f5;
+}
+
+.btn-add:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* ===== Preview Panel ===== */
+.preview-panel {
+  width: 62%;
+  flex: 1;
+  background: #f5f5f5;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.6rem 1.5rem;
+  background: #ffffff;
+  border-bottom: 0.5px solid #dddddd;
+  flex-shrink: 0;
+}
+
+.btn-toolbar {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 11px;
+  color: #1a1a1a;
+  background: none;
+  border: 0.5px solid #1a1a1a;
+  padding: 0.3rem 0.8rem;
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  transition: background 0.15s;
+}
+
+.btn-toolbar:hover {
+  background: #f5f5f5;
+}
+
+.preview-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2rem;
+  display: flex;
+  justify-content: center;
+}
+
+/* ===== Document Styles ===== */
+.document {
+  max-width: 640px;
+  width: 100%;
+  padding: 3rem 2.5rem;
+  background: #ffffff;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+  align-self: flex-start;
+}
+
+/* Header */
+.doc-header {
+  margin-bottom: 2rem;
+}
+
+.top-tag {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: #666;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.main-title-wrap {
+  border-top: 2px solid #1a1a1a;
+  border-bottom: 2px solid #1a1a1a;
+  padding: 0.8rem 0;
+  margin-bottom: 0.5rem;
+}
+
+.main-title {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  line-height: 1.7;
+  text-align: center;
+  color: #1a1a1a;
+}
+
+.subtitle {
+  font-size: 12px;
+  color: #666;
+  letter-spacing: 0.08em;
+  text-align: center;
+  margin-top: 0.5rem;
+}
+
+/* Paragraph */
+.paragraph {
+  border-left: 2.5px solid #1a1a1a;
+  padding-left: 1.2rem;
+  margin-bottom: 2rem;
+}
+
+.para-meta {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: #666;
+  margin-bottom: 0.4rem;
+}
+
+.para-number {
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.para-dimension {
+  color: #666;
+}
+
+.para-heading {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.6;
+  margin-bottom: 0.8rem;
+  color: #1a1a1a;
+}
+
+.para-body {
+  font-size: 14px;
+  line-height: 2.1;
+  color: #1a1a1a;
+  white-space: pre-wrap;
+}
+
+.para-footnote {
+  font-size: 12px;
+  color: #666;
+  border: 0.5px solid #dddddd;
+  background: #f9f9f9;
+  padding: 0.5rem 0.75rem;
+  margin-top: 0.75rem;
+  line-height: 1.7;
+}
+
+/* Divider */
+.para-divider {
+  border: none;
+  border-top: 0.5px solid #dddddd;
+  margin: 1.8rem 0;
+}
+
+/* Footer */
+.doc-footer {
+  border: 2px solid #1a1a1a;
+  padding: 1.5rem;
+  text-align: center;
+  margin-top: 1.5rem;
+}
+
+.conclusion-text {
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.9;
+  letter-spacing: 0.04em;
+  color: #1a1a1a;
+}
+
+.quote-text {
+  font-size: 13px;
+  color: #666;
+  margin-top: 0.7rem;
+  line-height: 1.8;
+  font-style: italic;
+}
+
+.quote-by {
+  font-size: 12px;
+  color: #666;
+  margin-top: 0.3rem;
+  line-height: 1.6;
+}
+
+.seal {
+  display: inline-block;
+  border: 1.5px solid #1a1a1a;
+  padding: 0.3rem 0.8rem;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  margin-top: 0.8rem;
+  color: #1a1a1a;
+}
+
+/* RTE toolbar */
+.toolbar-rte {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  border: 0.5px solid #dddddd;
+  border-bottom: none;
+  background: #fafafa;
+  flex-wrap: wrap;
+}
+.toolbar-rte button {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 12px;
+  background: none;
+  border: 0.5px solid transparent;
+  padding: 2px 7px;
+  cursor: pointer;
+  color: #1a1a1a;
+  border-radius: 0;
+  line-height: 1.6;
+}
+.toolbar-rte button:hover {
+  border-color: #dddddd;
+  background: #ffffff;
+}
+.rte-sep {
+  width: 0.5px;
+  height: 14px;
+  background: #dddddd;
+  margin: 0 4px;
+}
+.para-body-edit {
+  width: 100%;
+  min-height: 80px;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 12px;
+  padding: 0.35rem 0.5rem;
+  border: 0.5px solid #dddddd;
+  background: #ffffff;
+  color: #1a1a1a;
+  line-height: 1.9;
+  outline: none;
+}
+.para-body-edit:focus {
+  border-color: #1a1a1a;
+}
+.para-body-edit[data-placeholder]:empty::before {
+  content: attr(data-placeholder);
+  color: #aaa;
+  pointer-events: none;
+}
+
+/* ========== 主题二：民国密电 ========== */
+body.theme-telegraph .document {
+  background: #f8f6f0;
+  border: 1px solid #c8b89a;
+  box-shadow: none;
+  padding: 2.5rem 2rem;
+}
+body.theme-telegraph .document * {
+  font-family: 'Courier New', 'Noto Serif SC', monospace !important;
+  letter-spacing: 0.08em;
+}
+body.theme-telegraph .top-tag {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: #7a6a52;
+  border-bottom: 1px dashed #c8b89a;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+  text-transform: uppercase;
+}
+body.theme-telegraph .main-title-wrap {
+  border-top: 1px solid #7a6a52;
+  border-bottom: 1px solid #7a6a52;
+  background: #ede8de;
+  padding: 0.6rem 0.5rem;
+}
+body.theme-telegraph .main-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #3a2e1e;
+}
+body.theme-telegraph .subtitle {
+  font-size: 11px;
+  color: #7a6a52;
+  letter-spacing: 0.12em;
+}
+body.theme-telegraph .paragraph {
+  border-left: none;
+  padding-left: 0;
+  border-top: 1px dashed #c8b89a;
+  padding-top: 1rem;
+}
+body.theme-telegraph .para-meta {
+  font-size: 10px;
+  color: #7a6a52;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+body.theme-telegraph .para-number {
+  color: #3a2e1e;
+}
+body.theme-telegraph .para-heading {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #3a2e1e;
+  border-bottom: none;
+}
+body.theme-telegraph .para-body {
+  font-size: 13px;
+  line-height: 2;
+  color: #3a2e1e;
+}
+body.theme-telegraph .para-footnote {
+  font-size: 11px;
+  color: #7a6a52;
+  border: 1px dashed #c8b89a;
+  background: #ede8de;
+}
+body.theme-telegraph .para-divider {
+  border-top: 1px dashed #c8b89a;
+}
+body.theme-telegraph .doc-footer {
+  border: 1px solid #7a6a52;
+  background: #ede8de;
+}
+body.theme-telegraph .conclusion-text {
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  color: #3a2e1e;
+}
+body.theme-telegraph .quote-text,
+body.theme-telegraph .quote-by {
+  color: #7a6a52;
+}
+body.theme-telegraph .seal {
+  border: 1px solid #7a6a52;
+  color: #7a6a52;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+
+/* ========== 主题三：竖排朱批 ========== */
+body.theme-vertical .document {
+  background: #fdfaf4;
+  padding: 2.5rem 1.5rem;
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 0;
+  max-width: 760px;
+  border: 1px solid #d4b896;
+  box-shadow: none;
+}
+body.theme-vertical .doc-main {
+  flex: 1;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  overflow-x: auto;
+  border-right: 1.5px solid #d4b896;
+  padding-right: 1.5rem;
+}
+body.theme-vertical .doc-aside {
+  width: 80px;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  padding-left: 1rem;
+  border-left: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+body.theme-vertical .doc-header {
+  margin-bottom: 0;
+  margin-left: 1.5rem;
+}
+body.theme-vertical .top-tag {
+  font-size: 10px;
+  color: #9a7a5a;
+  letter-spacing: 0.15em;
+  text-align: start;
+}
+body.theme-vertical .main-title-wrap {
+  border-top: none;
+  border-bottom: none;
+  border-right: 2px solid #1a1a1a;
+  border-left: 2px solid #1a1a1a;
+  padding: 0 0.5rem;
+  margin-bottom: 0;
+  margin-left: 1rem;
+}
+body.theme-vertical .main-title {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.15em;
+  line-height: 2;
+  text-align: start;
+  color: #1a1a1a;
+}
+body.theme-vertical .subtitle {
+  font-size: 11px;
+  color: #9a7a5a;
+  letter-spacing: 0.1em;
+  text-align: start;
+  margin-top: 0;
+  margin-left: 0.8rem;
+}
+body.theme-vertical .paragraph {
+  border-left: none;
+  border-top: none;
+  border-right: 1.5px solid #1a1a1a;
+  padding-left: 0;
+  padding-right: 1rem;
+  margin-bottom: 0;
+  margin-left: 1.2rem;
+}
+body.theme-vertical .para-meta {
+  font-size: 10px;
+  color: #9a7a5a;
+  letter-spacing: 0.12em;
+  margin-bottom: 0;
+  margin-right: 0.3rem;
+}
+body.theme-vertical .para-heading {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 2;
+  color: #1a1a1a;
+  margin-bottom: 0;
+  margin-right: 0.8rem;
+}
+body.theme-vertical .para-body {
+  font-size: 13px;
+  line-height: 2.2;
+  color: #1a1a1a;
+  margin-right: 0.5rem;
+}
+body.theme-vertical .para-footnote {
+  font-size: 11px;
+  color: #9a7a5a;
+  border: 0.5px solid #d4b896;
+  background: #f5ede0;
+  margin-top: 0;
+  margin-right: 0.5rem;
+  padding: 0.4rem 0.5rem;
+}
+body.theme-vertical .para-divider {
+  border-top: none;
+  border-right: 0.5px solid #d4b896;
+  width: 0;
+  height: auto;
+  margin: 0 0.8rem;
+}
+body.theme-vertical .doc-footer {
+  border: 1.5px solid #1a1a1a;
+  padding: 1rem 0.8rem;
+  margin-top: 0;
+  margin-left: 1.2rem;
+  text-align: start;
+}
+body.theme-vertical .conclusion-text {
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  line-height: 2;
+  color: #1a1a1a;
+}
+body.theme-vertical .quote-text,
+body.theme-vertical .quote-by {
+  color: #9a7a5a;
+  font-size: 11px;
+  line-height: 2;
+}
+body.theme-vertical .seal {
+  border: 1.5px solid #c0392b;
+  color: #c0392b;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  margin-top: 0.6rem;
+  display: inline-block;
+  padding: 0.3rem 0.5rem;
+}
+/* 朱批侧栏 */
+body.theme-vertical .doc-aside .seal {
+  font-size: 11px;
+  color: #c0392b;
+  letter-spacing: 0.1em;
+  line-height: 2;
+  writing-mode: vertical-rl;
+}
+
+/* ========== 主题四：学术期刊 / 双栏论文风 ========== */
+body.theme-journal .document {
+  background: #ffffff;
+  max-width: 860px;
+  padding: 2.5rem 2rem;
+  box-shadow: none;
+  border: 0.5px solid #cccccc;
+  font-family: 'Noto Serif SC', serif;
+}
+body.theme-journal .top-tag {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: #666;
+  text-align: left;
+  border-bottom: 1.5px solid #1a1a1a;
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.8rem;
+}
+body.theme-journal .main-title-wrap {
+  border-top: none;
+  border-bottom: none;
+  padding: 0;
+  margin-bottom: 0.4rem;
+}
+body.theme-journal .main-title {
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  text-align: left;
+  color: #1a1a1a;
+}
+body.theme-journal .subtitle {
+  font-size: 11px;
+  color: #666;
+  letter-spacing: 0.04em;
+  text-align: left;
+  margin-top: 0.3rem;
+  font-style: italic;
+}
+body.theme-journal .doc-abstract {
+  background: #f9f9f9;
+  border: 0.5px solid #cccccc;
+  border-left: 2.5px solid #1a1a1a;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  font-size: 12px;
+  line-height: 1.9;
+  color: #333;
+}
+body.theme-journal .doc-abstract::before {
+  content: 'ABSTRACT';
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #1a1a1a;
+  margin-bottom: 0.4rem;
+}
+body.theme-journal .doc-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  column-rule: 0.5px solid #cccccc;
+}
+body.theme-journal .paragraph {
+  border-left: none;
+  padding-left: 0;
+  margin-bottom: 1.2rem;
+  break-inside: avoid;
+}
+body.theme-journal .para-meta {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: #666;
+  text-transform: uppercase;
+  margin-bottom: 0.3rem;
+}
+body.theme-journal .para-number {
+  font-weight: 700;
+  color: #1a1a1a;
+}
+body.theme-journal .para-heading {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  margin-bottom: 0.5rem;
+  color: #1a1a1a;
+  border-bottom: 0.5px solid #cccccc;
+  padding-bottom: 0.3rem;
+}
+body.theme-journal .para-body {
+  font-size: 12px;
+  line-height: 1.9;
+  color: #1a1a1a;
+}
+body.theme-journal .para-footnote {
+  font-size: 10px;
+  color: #888;
+  border: none;
+  border-top: 0.5px solid #cccccc;
+  background: none;
+  padding: 0.4rem 0 0;
+  margin-top: 0.5rem;
+  line-height: 1.7;
+}
+body.theme-journal .para-divider {
+  display: none;
+}
+body.theme-journal .doc-footer {
+  border: none;
+  border-top: 1.5px solid #1a1a1a;
+  padding: 1rem 0 0;
+  margin-top: 1.5rem;
+  text-align: left;
+}
+body.theme-journal .conclusion-text {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.8;
+  color: #1a1a1a;
+}
+body.theme-journal .quote-text {
+  font-size: 11px;
+  color: #666;
+  font-style: italic;
+  margin-top: 0.5rem;
+}
+body.theme-journal .quote-by {
+  font-size: 10px;
+  color: #888;
+}
+body.theme-journal .seal {
+  border: 0.5px solid #666;
+  color: #666;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  margin-top: 0.6rem;
+}
+
+/* ========== 主题五：碑文拓印 / 金石篆刻风 ========== */
+body.theme-stele .document {
+  background: #1a1a1a;
+  max-width: 640px;
+  padding: 3rem 2.5rem;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  border: none;
+}
+body.theme-stele .document * {
+  color: #d4c9b0 !important;
+}
+body.theme-stele .top-tag {
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  color: #8a7a62 !important;
+  text-align: center;
+  margin-bottom: 1.2rem;
+}
+body.theme-stele .main-title-wrap {
+  border-top: 1px solid #4a4035;
+  border-bottom: 1px solid #4a4035;
+  padding: 1rem 0;
+  margin-bottom: 0.8rem;
+}
+body.theme-stele .main-title {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0.3em;
+  line-height: 2;
+  text-align: center;
+  color: #e8dcc8 !important;
+  text-shadow: 0 0 20px rgba(212,201,176,0.15);
+}
+body.theme-stele .subtitle {
+  font-size: 11px;
+  color: #8a7a62 !important;
+  letter-spacing: 0.15em;
+  text-align: center;
+}
+body.theme-stele .paragraph {
+  border-left: 1px solid #4a4035;
+  padding-left: 1.4rem;
+  margin-bottom: 2.2rem;
+}
+body.theme-stele .para-meta {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: #8a7a62 !important;
+  margin-bottom: 0.5rem;
+}
+body.theme-stele .para-number {
+  color: #d4c9b0 !important;
+}
+body.theme-stele .para-heading {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.8;
+  margin-bottom: 1rem;
+  color: #e8dcc8 !important;
+}
+body.theme-stele .para-body {
+  font-size: 14px;
+  line-height: 2.4;
+  letter-spacing: 0.06em;
+  color: #c4b99a !important;
+}
+body.theme-stele .para-footnote {
+  font-size: 11px;
+  color: #8a7a62 !important;
+  border: 0.5px solid #3a3028;
+  background: #141414;
+  padding: 0.5rem 0.75rem;
+  margin-top: 0.8rem;
+  line-height: 1.8;
+}
+body.theme-stele .para-divider {
+  border-top: 0.5px solid #3a3028;
+  margin: 2rem 0;
+}
+body.theme-stele .doc-footer {
+  border: 1px solid #4a4035;
+  padding: 1.5rem;
+  text-align: center;
+  margin-top: 2rem;
+  background: #141414;
+}
+body.theme-stele .conclusion-text {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  line-height: 2;
+  color: #e8dcc8 !important;
+}
+body.theme-stele .quote-text {
+  font-size: 12px;
+  color: #8a7a62 !important;
+  font-style: italic;
+  margin-top: 0.7rem;
+  line-height: 1.9;
+}
+body.theme-stele .quote-by {
+  font-size: 11px;
+  color: #6a5a42 !important;
+}
+body.theme-stele .seal {
+  border: 1px solid #6a5a42;
+  color: #a09070 !important;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  margin-top: 0.8rem;
+}
+/* 预览区深色背景适配 */
+body.theme-stele .preview-scroll {
+  background: #2a2a2a;
+}
+
+/* ===== Print ===== */
+@media print {
+  .input-panel {
+    display: none !important;
+  }
+  .preview-panel {
+    width: 100% !important;
+  }
+  .toolbar {
+    display: none !important;
+  }
+  .preview-scroll {
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  .document {
+    box-shadow: none !important;
+    padding: 2rem 2.5rem !important;
+    max-width: 100% !important;
+  }
+  body {
+    background: #fff !important;
+    overflow: visible !important;
+  }
+  .app {
+    overflow: visible !important;
+  }
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  body {
+    overflow: auto;
+  }
+  .app {
+    flex-direction: column;
+    height: auto;
+  }
+  .input-panel {
+    width: 100%;
+    min-width: unset;
+    border-right: none;
+    border-bottom: 0.5px solid #dddddd;
+    max-height: 60vh;
+  }
+  .preview-panel {
+    width: 100%;
+  }
+  .preview-scroll {
+    padding: 1rem;
+  }
+  .document {
+    padding: 2rem 1.5rem;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ===== Left Panel: Input ===== -->
+  <div class="input-panel">
+    <h2>文书编辑</h2>
+
+    <div class="form-section">
+      <label for="top-tag">顶部小标签</label>
+      <input type="text" id="top-tag" placeholder="跨维度学术考证报告 · 绝密级 · 2026年">
+    </div>
+
+    <div class="form-section">
+      <label for="main-title">主标题</label>
+      <input type="text" id="main-title" placeholder="《关于阁下即为秦始皇嬴政之三重铁证》">
+    </div>
+
+    <div class="form-section">
+      <label for="subtitle">副标题</label>
+      <input type="text" id="subtitle" placeholder="量子力学 × DNA记忆 × 疯狂星期四神谕">
+    </div>
+
+    <hr style="border:none;border-top:0.5px solid #ddd;margin:1rem 0;">
+
+    <div id="paragraphs-container"></div>
+
+    <button type="button" class="btn-add" id="btn-add-para">+ 添加段落</button>
+
+    <hr style="border:none;border-top:0.5px solid #ddd;margin:1rem 0;">
+
+    <div class="form-section">
+      <label for="conclusion">终极结论</label>
+      <input type="text" id="conclusion" placeholder="波函数坍缩 × 甲基化残影 × 集体无意识共振 = 阁下即嬴政">
+    </div>
+
+    <div class="form-section">
+      <label for="quote">经典语录</label>
+      <input type="text" id="quote" placeholder="朕统一了六国，却统一不了自己的下一次轮回">
+    </div>
+
+    <div class="form-section">
+      <label for="quote-by">语录署名</label>
+      <input type="text" id="quote-by" placeholder="——嬴政（如果他会发朋友圈的话）">
+    </div>
+
+    <div class="form-section">
+      <label for="seal">印章文字</label>
+      <input type="text" id="seal" placeholder="始皇帝制 · 天下一统 · 永不过期">
+    </div>
+  </div>
+
+  <!-- ===== Right Panel: Preview ===== -->
+  <div class="preview-panel">
+    <div class="toolbar">
+      <select id="theme-select" style="font-family:'Noto Serif SC',serif;font-size:11px;padding:0.3rem 0.6rem;border:0.5px solid #1a1a1a;background:#fff;color:#1a1a1a;cursor:pointer;letter-spacing:0.06em">
+        <option value="classical">仿古典文书</option>
+        <option value="telegraph">民国密电</option>
+        <option value="vertical">竖排朱批</option>
+        <option value="journal">学术期刊</option>
+        <option value="stele">碑文拓印</option>
+      </select>
+      <button type="button" class="btn-toolbar" id="btn-export-pdf">导出为 PDF</button>
+      <button type="button" class="btn-toolbar" id="btn-copy-html">复制 HTML</button>
+    </div>
+    <div class="preview-scroll">
+      <div class="document" id="preview-content"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  /* ---- Helpers ---- */
+  function escapeHtml(text) {
+    var d = document.createElement('div');
+    d.textContent = text;
+    return d.innerHTML;
+  }
+
+  /* ---- State ---- */
+  var paraIdCounter = 0;
+
+  /* ---- DOM refs ---- */
+  var container = document.getElementById('paragraphs-container');
+  var preview = document.getElementById('preview-content');
+  var btnAdd = document.getElementById('btn-add-para');
+
+  /* ---- Paragraph form management ---- */
+  function createParagraphForm(id, data) {
+    data = data || {};
+    var div = document.createElement('div');
+    div.className = 'paragraph-form';
+    div.dataset.paraId = id;
+
+    div.innerHTML =
+      '<div class="para-form-header">' +
+        '<span class="para-label">段落</span>' +
+        '<button type="button" class="btn-delete-para">删除</button>' +
+      '</div>' +
+      '<div class="form-section">' +
+        '<label>段落编号标签</label>' +
+        '<input type="text" class="para-num" placeholder="例：铁证一">' +
+      '</div>' +
+      '<div class="form-section">' +
+        '<label>维度/分类标签</label>' +
+        '<input type="text" class="para-dim" placeholder="例：量子力学维度">' +
+      '</div>' +
+      '<div class="form-section">' +
+        '<label>段落标题</label>' +
+        '<input type="text" class="para-title" placeholder="你的诞生是一次蓄谋已久的波函数坍缩">' +
+      '</div>' +
+      '<div class="form-section">' +
+        '<label>正文内容</label>' +
+        '<div class="toolbar-rte">' +
+          '<button type="button" data-cmd="bold" title="加粗"><b>B</b></button>' +
+          '<button type="button" data-cmd="italic" title="斜体"><i>I</i></button>' +
+          '<button type="button" data-cmd="underline" title="下划线"><u>U</u></button>' +
+          '<button type="button" data-cmd="strikeThrough" title="删除线"><s>S</s></button>' +
+          '<span class="rte-sep"></span>' +
+          '<button type="button" data-cmd="fontSize" data-val="3" title="正常字号">A</button>' +
+          '<button type="button" data-cmd="fontSize" data-val="4" title="大字号">A+</button>' +
+          '<button type="button" data-cmd="fontSize" data-val="2" title="小字号">A-</button>' +
+          '<span class="rte-sep"></span>' +
+          '<label title="文字颜色" style="cursor:pointer">色<input type="color" class="rte-color" value="#1a1a1a" style="width:0;height:0;opacity:0;position:absolute"></label>' +
+        '</div>' +
+        '<div class="para-body-edit" contenteditable="true" data-placeholder="输入正文内容..."></div>' +
+      '</div>' +
+      '<div class="form-section">' +
+        '<label>脚注（可选）</label>' +
+        '<textarea class="para-footnote" rows="2"></textarea>' +
+      '</div>';
+
+    // Fill data
+    if (data.num) div.querySelector('.para-num').value = data.num;
+    if (data.dim) div.querySelector('.para-dim').value = data.dim;
+    if (data.title) div.querySelector('.para-title').value = data.title;
+    if (data.body) {
+      var bodyEdit = div.querySelector('.para-body-edit');
+      if (bodyEdit) bodyEdit.innerHTML = data.body;
+    }
+    if (data.footnote) div.querySelector('.para-footnote').value = data.footnote;
+
+    // Delete handler
+    div.querySelector('.btn-delete-para').addEventListener('click', function() {
+      if (container.querySelectorAll('.paragraph-form').length <= 1) return;
+      div.remove();
+      relabelParagraphs();
+      updateAddButton();
+      renderPreview();
+    });
+
+    // Input handlers
+    var inputs = div.querySelectorAll('input, textarea');
+    for (var i = 0; i < inputs.length; i++) {
+      inputs[i].addEventListener('input', renderPreview);
+    }
+
+    // RTE toolbar binding
+    var rteToolbar = div.querySelector('.toolbar-rte');
+    var rteBody = div.querySelector('.para-body-edit');
+
+    rteToolbar.addEventListener('mousedown', function(e) {
+      var btn = e.target.closest('button[data-cmd]');
+      if (btn) {
+        e.preventDefault();
+        var cmd = btn.getAttribute('data-cmd');
+        var val = btn.getAttribute('data-val') || null;
+        document.execCommand(cmd, false, val);
+        rteBody.focus();
+        renderPreview();
+        return;
+      }
+      var colorInput = e.target.closest('label') && div.querySelector('.rte-color');
+      if (colorInput) {
+        e.preventDefault();
+        colorInput.click();
+      }
+    });
+
+    div.querySelector('.rte-color').addEventListener('input', function() {
+      document.execCommand('foreColor', false, this.value);
+      rteBody.focus();
+      renderPreview();
+    });
+
+    rteBody.addEventListener('input', renderPreview);
+
+    return div;
+  }
+
+  function relabelParagraphs() {
+    var items = container.querySelectorAll('.paragraph-form');
+    for (var i = 0; i < items.length; i++) {
+      items[i].querySelector('.para-label').textContent = '段落 ' + (i + 1);
+    }
+  }
+
+  function updateAddButton() {
+    var count = container.querySelectorAll('.paragraph-form').length;
+    btnAdd.disabled = count >= 6;
+  }
+
+  function addParagraph(data) {
+    var count = container.querySelectorAll('.paragraph-form').length;
+    if (count >= 6) return;
+    paraIdCounter++;
+    var form = createParagraphForm(paraIdCounter, data);
+    container.appendChild(form);
+    relabelParagraphs();
+    updateAddButton();
+    renderPreview();
+
+    // Scroll to newly added paragraph
+    form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  /* ---- Render preview ---- */
+  function renderPreview() {
+    var topTag = document.getElementById('top-tag').value.trim();
+    var mainTitle = document.getElementById('main-title').value.trim();
+    var subtitle = document.getElementById('subtitle').value.trim();
+    var conclusion = document.getElementById('conclusion').value.trim();
+    var quote = document.getElementById('quote').value.trim();
+    var quoteBy = document.getElementById('quote-by').value.trim();
+    var seal = document.getElementById('seal').value.trim();
+
+    var html = '';
+
+    // -- Header --
+    var hasHeader = topTag || mainTitle;
+    if (hasHeader) {
+      html += '<div class="doc-header">';
+      if (topTag) {
+        html += '<div class="top-tag">' + escapeHtml(topTag) + '</div>';
+      }
+      if (mainTitle) {
+        html += '<div class="main-title-wrap">' +
+                  '<div class="main-title">' + escapeHtml(mainTitle) + '</div>' +
+                '</div>';
+      }
+      if (subtitle) {
+        html += '<div class="subtitle">' + escapeHtml(subtitle) + '</div>';
+      }
+      html += '</div>';
+    }
+
+    // -- Paragraphs --
+    var paraForms = container.querySelectorAll('.paragraph-form');
+    var paraRendered = false;
+
+    for (var i = 0; i < paraForms.length; i++) {
+      var pf = paraForms[i];
+      var num = pf.querySelector('.para-num').value.trim();
+      var dim = pf.querySelector('.para-dim').value.trim();
+      var title = pf.querySelector('.para-title').value.trim();
+      var bodyEl = pf.querySelector('.para-body-edit');
+      var body = bodyEl ? bodyEl.innerHTML.trim() : '';
+      var fn = pf.querySelector('.para-footnote').value.trim();
+
+      // Skip if completely empty (no number, title, body)
+      if (!num && !title && !body) continue;
+
+      // Divider between paragraphs
+      if (paraRendered) {
+        html += '<hr class="para-divider">';
+      }
+      paraRendered = true;
+
+      html += '<div class="paragraph">';
+
+      if (num || dim) {
+        html += '<div class="para-meta">';
+        if (num) html += '<span class="para-number">' + escapeHtml(num) + '</span>';
+        if (dim) html += '<span class="para-dimension"> ' + escapeHtml(dim) + '</span>';
+        html += '</div>';
+      }
+
+      if (title) {
+        html += '<div class="para-heading">' + escapeHtml(title) + '</div>';
+      }
+
+      if (body) {
+        html += '<div class="para-body">' + body + '</div>';
+      }
+
+      if (fn) {
+        html += '<div class="para-footnote">' + escapeHtml(fn) + '</div>';
+      }
+
+      html += '</div>';
+    }
+
+    var theme = document.getElementById('theme-select').value;
+
+    // -- Footer --
+    var hasFooter = conclusion || quote || quoteBy;
+    // 古典和电报模式下印章放在 footer 内，竖排模式下印章放在侧栏
+    var sealInFooter = seal && theme !== 'vertical';
+    if (hasFooter || sealInFooter) {
+      html += '<div class="doc-footer">';
+      if (conclusion) {
+        html += '<div class="conclusion-text">' + escapeHtml(conclusion) + '</div>';
+      }
+      if (quote) {
+        html += '<div class="quote-text">“' + escapeHtml(quote) + '”</div>';
+      }
+      if (quoteBy) {
+        html += '<div class="quote-by">' + escapeHtml(quoteBy) + '</div>';
+      }
+      if (sealInFooter) {
+        html += '<div class="seal">' + escapeHtml(seal) + '</div>';
+      }
+      html += '</div>';
+    }
+
+    if (theme === 'vertical') {
+      // 竖排主题：把内容包在 doc-main 里，右侧加侧栏放置印章
+      var sealHtml = seal ? '<div class="seal">' + escapeHtml(seal) + '</div>' : '';
+      preview.innerHTML =
+        '<div class="doc-main">' + html + '</div>' +
+        '<div class="doc-aside">' +
+          sealHtml +
+        '</div>';
+    } else if (theme === 'journal') {
+      // 学术期刊：标题单栏，正文双栏，顶部加 Abstract 框
+      var abstractText = document.getElementById('subtitle').value.trim();
+      var abstractHtml = abstractText
+        ? '<div class="doc-abstract">' + abstractText + '</div>'
+        : '';
+      // 把段落部分包在双栏容器里
+      var headerEndIdx = html.indexOf('<div class="paragraph"');
+      var footerStartIdx = html.lastIndexOf('<div class="doc-footer"');
+      if (headerEndIdx === -1) headerEndIdx = html.length;
+      if (footerStartIdx === -1) footerStartIdx = html.length;
+      var headerPart = html.substring(0, headerEndIdx);
+      var columnPart = html.substring(headerEndIdx, footerStartIdx);
+      var footerPart = html.substring(footerStartIdx);
+      preview.innerHTML =
+        headerPart +
+        abstractHtml +
+        '<div class="doc-columns">' + columnPart + '</div>' +
+        footerPart;
+    } else if (theme === 'stele') {
+      document.querySelector('.preview-scroll') &&
+        document.querySelector('.preview-scroll').classList.add('stele-bg');
+      preview.innerHTML = html;
+    } else {
+      preview.innerHTML = html || '<div style="color:#999;font-size:13px;text-align:center;padding:3rem 0;">请在左侧输入内容开始编辑</div>';
+    }
+  }
+
+  /* ---- Copy HTML ---- */
+  function copyHtml() {
+    var content = preview.innerHTML;
+    if (!content || content === '') {
+      alert('暂无内容可复制');
+      return;
+    }
+    // Wrap in full document structure for standalone use
+    var fullHtml = '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n' +
+      '<meta charset="UTF-8">\n' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
+      '<title>仿古典文书</title>\n' +
+      '<link rel="preconnect" href="https://fonts.googleapis.com">\n' +
+      '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
+      '<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">\n' +
+      '<style>\n' +
+      'body { font-family: \'Noto Serif SC\', serif; margin: 0; padding: 2rem; background: #fff; }\n' +
+      '.document { max-width: 640px; margin: 0 auto; padding: 3rem 2.5rem; background: #fff; }\n' +
+      '.top-tag { font-size: 11px; letter-spacing: 0.12em; color: #666; text-align: center; margin-bottom: 1rem; }\n' +
+      '.main-title-wrap { border-top: 2px solid #1a1a1a; border-bottom: 2px solid #1a1a1a; padding: 0.8rem 0; margin-bottom: 0.5rem; }\n' +
+      '.main-title { font-size: 22px; font-weight: 900; letter-spacing: 0.1em; line-height: 1.7; text-align: center; color: #1a1a1a; }\n' +
+      '.subtitle { font-size: 12px; color: #666; letter-spacing: 0.08em; text-align: center; margin-top: 0.5rem; }\n' +
+      '.paragraph { border-left: 2.5px solid #1a1a1a; padding-left: 1.2rem; margin-bottom: 2rem; }\n' +
+      '.para-meta { font-size: 11px; letter-spacing: 0.1em; color: #666; margin-bottom: 0.4rem; }\n' +
+      '.para-number { font-weight: 700; color: #1a1a1a; }\n' +
+      '.para-dimension { color: #666; }\n' +
+      '.para-heading { font-size: 15px; font-weight: 700; line-height: 1.6; margin-bottom: 0.8rem; color: #1a1a1a; }\n' +
+      '.para-body { font-size: 14px; line-height: 2.1; color: #1a1a1a; white-space: pre-wrap; }\n' +
+      '.para-footnote { font-size: 12px; color: #666; border: 0.5px solid #dddddd; background: #f9f9f9; padding: 0.5rem 0.75rem; margin-top: 0.75rem; line-height: 1.7; }\n' +
+      '.para-divider { border: none; border-top: 0.5px solid #dddddd; margin: 1.8rem 0; }\n' +
+      '.doc-footer { border: 2px solid #1a1a1a; padding: 1.5rem; text-align: center; margin-top: 1.5rem; }\n' +
+      '.conclusion-text { font-size: 17px; font-weight: 900; line-height: 1.9; letter-spacing: 0.04em; color: #1a1a1a; }\n' +
+      '.quote-text { font-size: 13px; color: #666; margin-top: 0.7rem; line-height: 1.8; font-style: italic; }\n' +
+      '.quote-by { font-size: 12px; color: #666; margin-top: 0.3rem; line-height: 1.6; }\n' +
+      '.seal { display: inline-block; border: 1.5px solid #1a1a1a; padding: 0.3rem 0.8rem; font-size: 11px; letter-spacing: 0.15em; margin-top: 0.8rem; color: #1a1a1a; }\n' +
+      '@media print { body { padding: 0; } }\n' +
+      '</style>\n</head>\n<body>\n' +
+      '<div class="document">\n' +
+      content +
+      '\n</div>\n</body>\n</html>';
+
+    navigator.clipboard.writeText(fullHtml).then(function() {
+      alert('HTML 已复制到剪贴板');
+    }).catch(function() {
+      // Fallback
+      var ta = document.createElement('textarea');
+      ta.value = fullHtml;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      alert('HTML 已复制到剪贴板');
+    });
+  }
+
+  /* ---- Init with example data ---- */
+  function initExample() {
+    document.getElementById('top-tag').value = '跨维度学术考证报告 · 绝密级 · 2026年';
+    document.getElementById('main-title').value = '《关于阁下即为秦始皇嬴政之三重铁证》';
+    document.getElementById('subtitle').value = '量子力学 × DNA记忆 × 疯狂星期四神谕——本文使用了100%选择性引用';
+    document.getElementById('conclusion').value = '波函数坍缩 × 甲基化残影 × 集体无意识共振 = 阁下即嬴政，数学上无法反驳';
+    document.getElementById('quote').value = '朕统一了六国，却统一不了自己的下一次轮回';
+    document.getElementById('quote-by').value = '——嬴政（如果他会发朋友圈的话）';
+    document.getElementById('seal').value = '始皇帝制 · 天下一统 · 永不过期';
+
+    addParagraph({
+      num: '铁证一',
+      dim: '量子力学维度',
+      title: '你的诞生是一次蓄谋已久的波函数坍缩',
+      body: '公元前210年，嬴政驾崩于沙丘。根据量子力学多世界诠释，每一次量子测量都导致宇宙分裂。嬴政之死是人类历史上最高烈度的观测事件——数百万人同时"测量"了这一事件，导致宇宙在公元前210年发生了有史以来最大规模的多世界分裂。在其中一条支线里，他的意识波包没有坍缩，而是以量子隧穿的方式穿过2200年的时间壁垒。你出生的那一刻，就是那次隧穿的终点站。',
+      footnote: '注：量子隧穿是真实物理现象，适用于亚原子粒子。将其应用于"帝王意识"的外推幅度约为10的40次方倍，作者对此表示：这正是它震撼的地方。'
+    });
+
+    addParagraph({
+      num: '铁证二',
+      dim: 'DNA记忆维度',
+      title: '你体内藏着一段沉睡两千年的甲基化记忆',
+      body: '2013年，美国埃默里大学研究团队证实，小鼠可将对特定气味的恐惧记忆通过表观遗传机制传递给后代。现将此结论外推八十代：嬴政一生最强烈的情绪——十三岁登基的恐惧、灭六国的亢奋、求仙不得的绝望——每一种都是神经化学层面的风暴，足以在生殖细胞的表观遗传层留下印记。两千年、八十代人的传递之后，这些印记并未消失，只是被稀释成你内心深处某种说不清楚的性格底色。',
+      footnote: '注：跨代表观遗传在人类中的证据目前不超过2-3代。将其外推至80代所需的假设数量，足以写满整个秦始皇陵地宫。'
+    });
+
+    addParagraph({
+      num: '铁证三',
+      dim: '疯狂星期四维度',
+      title: '司马迁是第一个KFC文学作者，而你是他的续集',
+      body: '疯狂星期四文学的核心句式是：用荒诞叙事建立信任，在末尾植入真实意图。司马迁的《史记·秦始皇本纪》结构完全一致——大量铺垫嬴政的统一伟业，最后若干段突然转向：方士徐福带三千童男童女出海，尸体在车上腐烂被鲍鱼掩盖，陈胜吴广揭竿而起。整本本纪的落点是：一切都灰飞烟灭了。这和疯狂星期四最后突然"V我50"的反转，在叙事结构上完全同构。阁下正在读这篇文章，是因为你内心深处知道，这里有一封写给你的信。',
+      footnote: '注：徐福东渡与鲍鱼掩盖尸臭均为《史记》真实记载。司马迁与KFC文学的跨时空连接由本文作者虚构，但他在天之灵表示：他也不知道该说什么。'
+    });
+  }
+
+  /* ---- Setup global input events ---- */
+  function setupInputListeners() {
+    var ids = ['top-tag', 'main-title', 'subtitle', 'conclusion', 'quote', 'quote-by', 'seal'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      el.addEventListener('input', renderPreview);
+    }
+
+    document.getElementById('theme-select').addEventListener('change', function() {
+      var theme = this.value;
+      document.body.className = document.body.className
+        .replace(/theme-\w+/g, '').trim();
+      var ps = document.querySelector('.preview-scroll');
+      if (ps) ps.style.background = '';
+      if (theme !== 'classical') {
+        document.body.classList.add('theme-' + theme);
+      }
+      if (theme === 'stele' && ps) {
+        ps.style.background = '#2a2a2a';
+      }
+      renderPreview();
+    });
+
+    document.getElementById('btn-export-pdf').addEventListener('click', function() {
+      window.print();
+    });
+
+    document.getElementById('btn-copy-html').addEventListener('click', copyHtml);
+  }
+
+  /* ---- Start ---- */
+  document.addEventListener('DOMContentLoaded', function() {
+    setupInputListeners();
+
+    btnAdd.addEventListener('click', function() {
+      addParagraph(null);
+    });
+
+    initExample();
+    renderPreview();
+  });
+
+})();
+</script>
+</body>
+</html>
