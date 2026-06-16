@@ -1,8 +1,1 @@
-.claude/
-node_modules/
-synapse-frontend/node_modules/
-synapse.db
-synapse/
-__pycache__/
-*.pyc
-.env
+# 纯前端单页应用，暂无构建依赖
