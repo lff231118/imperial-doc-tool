@@ -900,6 +900,35 @@ body.theme-stele .preview-scroll {
   background: #2a2a2a;
 }
 
+
+
+/* ========== 主题六：Claude 极简风 ========== */
+body.theme-claude .document {
+  background: #ffffff;
+  max-width: 720px;
+  padding: 3rem 2.8rem;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+  border: 1px solid #f0f0f0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+}
+body.theme-claude .top-tag { font-size: 11px; letter-spacing: 0.04em; color: #a0a0a0; text-align: left; margin-bottom: 1.5rem; font-weight: 500; text-transform: uppercase; }
+body.theme-claude .main-title-wrap { border-top: none; border-bottom: 1.5px solid #f0f0f0; padding: 0 0 1rem 0; margin-bottom: 0.8rem; }
+body.theme-claude .main-title { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.4; text-align: left; color: #1a1a1a; }
+body.theme-claude .subtitle { font-size: 14px; color: #888; letter-spacing: 0.01em; text-align: left; margin-top: 0.4rem; font-weight: 400; line-height: 1.5; }
+body.theme-claude .paragraph { border-left: 3px solid #a881ff; padding-left: 1.2rem; margin-bottom: 1.8rem; border-top: none; }
+body.theme-claude .para-meta { font-size: 11px; letter-spacing: 0.03em; color: #a881ff; margin-bottom: 0.4rem; font-weight: 600; text-transform: uppercase; }
+body.theme-claude .para-number { font-weight: 700; color: #a881ff; }
+body.theme-claude .para-dimension { color: #bbb; font-weight: 400; }
+body.theme-claude .para-heading { font-size: 16px; font-weight: 600; line-height: 1.5; margin-bottom: 0.6rem; color: #1a1a1a; letter-spacing: -0.01em; }
+body.theme-claude .para-body { font-size: 14px; line-height: 1.8; color: #333; white-space: pre-wrap; }
+body.theme-claude .para-footnote { font-size: 12px; color: #999; border: none; border-left: 2px solid #f0f0f0; background: none; padding: 0.4rem 0 0.4rem 0.8rem; margin-top: 0.6rem; line-height: 1.6; }
+body.theme-claude .para-divider { border: none; border-top: 1px solid #f0f0f0; margin: 1.5rem 0; }
+body.theme-claude .doc-footer { border: none; border-top: 1.5px solid #f0f0f0; padding: 1.2rem 0 0; margin-top: 1.5rem; text-align: left; }
+body.theme-claude .conclusion-text { font-size: 15px; font-weight: 600; line-height: 1.6; letter-spacing: 0.01em; color: #1a1a1a; }
+body.theme-claude .quote-text { font-size: 13px; color: #888; margin-top: 0.5rem; line-height: 1.7; font-style: italic; }
+body.theme-claude .quote-by { font-size: 12px; color: #aaa; margin-top: 0.2rem; line-height: 1.6; }
+body.theme-claude .seal { display: inline-block; border: none; background: #f5f0ff; padding: 0.3rem 0.8rem; font-size: 11px; letter-spacing: 0.02em; margin-top: 0.8rem; color: #a881ff; font-weight: 600; border-radius: 6px; }
+
 /* ===== Print ===== */
 @media print {
   .input-panel {
@@ -1017,6 +1046,7 @@ body.theme-stele .preview-scroll {
         <option value="vertical">竖排朱批</option>
         <option value="journal">学术期刊</option>
         <option value="stele">碑文拓印</option>
+        <option value="claude">Claude 极简</option>
       </select>
       <button type="button" class="btn-toolbar" id="btn-export-pdf">导出为 PDF</button>
       <button type="button" class="btn-toolbar" id="btn-copy-html">复制 HTML</button>
@@ -1302,8 +1332,6 @@ body.theme-stele .preview-scroll {
         '<div class="doc-columns">' + columnPart + '</div>' +
         footerPart;
     } else if (theme === 'stele') {
-      document.querySelector('.preview-scroll') &&
-        document.querySelector('.preview-scroll').classList.add('stele-bg');
       preview.innerHTML = html;
     } else {
       preview.innerHTML = html || '<div style="color:#999;font-size:13px;text-align:center;padding:3rem 0;">请在左侧输入内容开始编辑</div>';
@@ -1317,36 +1345,19 @@ body.theme-stele .preview-scroll {
       alert('暂无内容可复制');
       return;
     }
-    // Wrap in full document structure for standalone use
+    var styleTag = document.querySelector('style');
+    var allCss = styleTag ? styleTag.innerHTML : '';
+    var fontLinks = '';
+    var links = document.querySelectorAll('link[rel=preconnect], link[href*="fonts.googleapis"]');
+    for (var i = 0; i < links.length; i++) {
+      fontLinks += links[i].outerHTML + '\n';
+    }
     var fullHtml = '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n' +
       '<meta charset="UTF-8">\n' +
       '<meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
       '<title>仿古典文书</title>\n' +
-      '<link rel="preconnect" href="https://fonts.googleapis.com">\n' +
-      '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
-      '<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">\n' +
-      '<style>\n' +
-      'body { font-family: \'Noto Serif SC\', serif; margin: 0; padding: 2rem; background: #fff; }\n' +
-      '.document { max-width: 640px; margin: 0 auto; padding: 3rem 2.5rem; background: #fff; }\n' +
-      '.top-tag { font-size: 11px; letter-spacing: 0.12em; color: #666; text-align: center; margin-bottom: 1rem; }\n' +
-      '.main-title-wrap { border-top: 2px solid #1a1a1a; border-bottom: 2px solid #1a1a1a; padding: 0.8rem 0; margin-bottom: 0.5rem; }\n' +
-      '.main-title { font-size: 22px; font-weight: 900; letter-spacing: 0.1em; line-height: 1.7; text-align: center; color: #1a1a1a; }\n' +
-      '.subtitle { font-size: 12px; color: #666; letter-spacing: 0.08em; text-align: center; margin-top: 0.5rem; }\n' +
-      '.paragraph { border-left: 2.5px solid #1a1a1a; padding-left: 1.2rem; margin-bottom: 2rem; }\n' +
-      '.para-meta { font-size: 11px; letter-spacing: 0.1em; color: #666; margin-bottom: 0.4rem; }\n' +
-      '.para-number { font-weight: 700; color: #1a1a1a; }\n' +
-      '.para-dimension { color: #666; }\n' +
-      '.para-heading { font-size: 15px; font-weight: 700; line-height: 1.6; margin-bottom: 0.8rem; color: #1a1a1a; }\n' +
-      '.para-body { font-size: 14px; line-height: 2.1; color: #1a1a1a; white-space: pre-wrap; }\n' +
-      '.para-footnote { font-size: 12px; color: #666; border: 0.5px solid #dddddd; background: #f9f9f9; padding: 0.5rem 0.75rem; margin-top: 0.75rem; line-height: 1.7; }\n' +
-      '.para-divider { border: none; border-top: 0.5px solid #dddddd; margin: 1.8rem 0; }\n' +
-      '.doc-footer { border: 2px solid #1a1a1a; padding: 1.5rem; text-align: center; margin-top: 1.5rem; }\n' +
-      '.conclusion-text { font-size: 17px; font-weight: 900; line-height: 1.9; letter-spacing: 0.04em; color: #1a1a1a; }\n' +
-      '.quote-text { font-size: 13px; color: #666; margin-top: 0.7rem; line-height: 1.8; font-style: italic; }\n' +
-      '.quote-by { font-size: 12px; color: #666; margin-top: 0.3rem; line-height: 1.6; }\n' +
-      '.seal { display: inline-block; border: 1.5px solid #1a1a1a; padding: 0.3rem 0.8rem; font-size: 11px; letter-spacing: 0.15em; margin-top: 0.8rem; color: #1a1a1a; }\n' +
-      '@media print { body { padding: 0; } }\n' +
-      '</style>\n</head>\n<body>\n' +
+      fontLinks +
+      '<style>\n' + allCss + '\n</style>\n</head>\n<body>\n' +
       '<div class="document">\n' +
       content +
       '\n</div>\n</body>\n</html>';
@@ -1354,7 +1365,6 @@ body.theme-stele .preview-scroll {
     navigator.clipboard.writeText(fullHtml).then(function() {
       alert('HTML 已复制到剪贴板');
     }).catch(function() {
-      // Fallback
       var ta = document.createElement('textarea');
       ta.value = fullHtml;
       ta.style.position = 'fixed';
